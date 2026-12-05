@@ -1,0 +1,293 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Painel Loja Modelo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;700&display=swap">
+<style>
+/* Layout: faixa de filtros fixa no topo, KPIs, grade de gráficos que reflui em 1 coluna no celular */
+:root{
+  --bg:#f3f6fa; --panel:#ffffff; --ink:#14233a; --muted:#5d6b7e; --line:#dde4ee;
+  --navy:#17365d; --teal:#12808f; --orange:#d9731a; --track:#e6ecf4; --meta:#14233a;
+  --good:#1f8a5b; --bad:#c0392b; --chip:#fff3d1; --chipline:#e8b94a;
+  --font-d:'Space Grotesk','Segoe UI',system-ui,sans-serif; --font-b:'Inter','Segoe UI',system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1726; --panel:#16233a; --ink:#e8eef8; --muted:#9db0c9; --line:#26364f;
+  --navy:#8fb6e8; --teal:#3fc1d1; --orange:#f3a04d; --track:#22324b; --meta:#e8eef8;
+  --good:#4fd49a; --bad:#ff7b6b; --chip:#3a3216; --chipline:#a98a2c; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1726; --panel:#16233a; --ink:#e8eef8; --muted:#9db0c9; --line:#26364f;
+  --navy:#8fb6e8; --teal:#3fc1d1; --orange:#f3a04d; --track:#22324b; --meta:#e8eef8;
+  --good:#4fd49a; --bad:#ff7b6b; --chip:#3a3216; --chipline:#a98a2c; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-b);font-size:14px;line-height:1.45;
+  padding-block:0 32px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto}
+header{padding-block:20px 12px}
+h1{font-family:var(--font-d);font-size:clamp(22px,4vw,32px);margin:0;letter-spacing:-.01em;text-wrap:balance}
+.sub{color:var(--muted);margin:4px 0 0;max-width:70ch}
+.bar{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);padding-block:10px;border-bottom:1px solid var(--line);
+  display:flex;flex-wrap:wrap;gap:10px;align-items:flex-end}
+.f{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1 1 130px}
+.f label{font-size:11px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+select{font:inherit;font-weight:600;color:var(--ink);background:var(--chip);border:1.5px solid var(--chipline);border-radius:8px;padding:8px 10px;width:100%;min-width:0;cursor:pointer;transition:box-shadow .2s,transform .15s}
+select:hover{transform:translateY(-1px);box-shadow:0 3px 10px rgba(0,0,0,.12)}
+select.on{border-color:var(--orange);box-shadow:0 0 0 3px color-mix(in srgb,var(--orange) 25%,transparent)}
+button{font:inherit;font-weight:600;border-radius:8px;border:1.5px solid var(--navy);background:transparent;color:var(--navy);padding:8px 14px;cursor:pointer;transition:background .2s,color .2s,transform .15s}
+button:hover{background:var(--navy);color:var(--bg)} button:active{transform:scale(.97)}
+button.primary{background:var(--navy);color:var(--bg)} button.primary:hover{filter:brightness(1.1)}
+:focus-visible{outline:3px solid var(--orange);outline-offset:2px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:16px}
+.kpi{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px;transition:transform .2s,box-shadow .2s}
+.kpi:hover{transform:translateY(-3px);box-shadow:0 8px 20px rgba(0,0,0,.1)}
+.kpi .l{font-size:11px;font-weight:600;letter-spacing:.07em;text-transform:uppercase;color:var(--muted)}
+.kpi .v{font-family:var(--font-d);font-weight:700;font-size:clamp(22px,3vw,28px);margin:4px 0 2px;font-variant-numeric:tabular-nums;color:var(--navy)}
+.kpi .s{font-size:12px;color:var(--muted)}
+.read{margin-top:12px;display:flex;flex-wrap:wrap;gap:8px 18px;color:var(--muted);font-size:13px}
+.read b{color:var(--ink)}
+.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:12px;margin-top:12px}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:16px;min-width:0}
+.c8{grid-column:span 8}.c4{grid-column:span 4}.c6{grid-column:span 6}
+@media(max-width:860px){.c8,.c4,.c6{grid-column:span 12}}
+h2{font-family:var(--font-d);font-size:16px;margin:0 0 2px}
+.hint{font-size:12px;color:var(--muted);margin:0 0 12px}
+.row{display:grid;grid-template-columns:minmax(80px,120px) 1fr 108px;gap:10px;align-items:center;padding:5px 6px;margin:0 -6px;border-radius:8px;cursor:pointer;transition:background .15s}
+.row:hover{background:var(--track)} .row.sel{background:color-mix(in srgb,var(--orange) 18%,transparent)}
+.row .n{font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row .val{font-size:12px;font-variant-numeric:tabular-nums;color:var(--muted);min-width:64px;text-align:right}
+.track{position:relative;height:12px;background:var(--track);border-radius:6px}
+.fill{height:100%;width:0;border-radius:6px;background:var(--teal);transition:width .7s cubic-bezier(.2,.8,.2,1)}
+.fill.o{background:var(--orange)} .fill.n{background:var(--navy)}
+.tick{position:absolute;top:-3px;bottom:-3px;width:2px;background:var(--meta);border-radius:1px}
+.lg{display:flex;gap:14px;font-size:12px;color:var(--muted);margin-bottom:8px;flex-wrap:wrap}
+.lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+svg{display:block;width:100%;height:auto;overflow:visible}
+.axis{fill:var(--muted);font-size:11px;font-family:var(--font-b)}
+.grd{stroke:var(--line);stroke-width:1}
+.mp{cursor:pointer}
+.mp circle.hit{fill:transparent}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th{text-align:left;font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);padding:6px 4px;border-bottom:1px solid var(--line)}
+td{padding:8px 4px;border-bottom:1px solid var(--line)}
+.pill{display:inline-block;padding:2px 9px;border-radius:99px;font-size:11px;font-weight:700;background:color-mix(in srgb,var(--bad) 18%,transparent);color:var(--bad)}
+.pill.ok{background:color-mix(in srgb,var(--good) 18%,transparent);color:var(--good)}
+.alert{animation:pulse 1.8s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 4px color-mix(in srgb,var(--bad) 22%,transparent)}}
+#tip{position:fixed;pointer-events:none;background:var(--ink);color:var(--bg);padding:6px 9px;border-radius:7px;font-size:12px;opacity:0;transition:opacity .12s;z-index:20;max-width:220px}
+.empty{display:none;color:var(--bad);font-weight:600;margin-top:12px}
+.notes{margin-top:16px;font-size:12px;color:var(--muted);max-width:90ch}
+.in{animation:rise .6s both} @keyframes rise{from{opacity:.001;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Painel executivo · Loja Modelo 2025</h1>
+  <p class="sub">250 vendas fictícias. Escolha filtros, clique nas barras e nos pontos do gráfico, ou toque em Reproduzir para ver o ano mês a mês.</p>
+</header>
+<div class="bar" role="group" aria-label="Filtros">
+  <div class="f"><label for="f-mes">Mês</label><select id="f-mes"></select></div>
+  <div class="f"><label for="f-reg">Região</label><select id="f-reg"></select></div>
+  <div class="f"><label for="f-cat">Categoria</label><select id="f-cat"></select></div>
+  <div class="f"><label for="f-vend">Vendedor</label><select id="f-vend"></select></div>
+  <div class="f"><label for="f-tipo">Tipo de cliente</label><select id="f-tipo"></select></div>
+  <button id="play" class="primary" type="button">▶ Reproduzir meses</button>
+  <button id="reset" type="button">Limpar filtros</button>
+</div>
+
+<section class="kpis" aria-label="Indicadores">
+  <div class="kpi in"><div class="l">Faturamento</div><div class="v" id="k-fat">0</div><div class="s" id="s-fat"></div></div>
+  <div class="kpi in" style="animation-delay:.07s"><div class="l">Vendas</div><div class="v" id="k-ven">0</div><div class="s" id="s-ven"></div></div>
+  <div class="kpi in" style="animation-delay:.14s"><div class="l">Ticket médio</div><div class="v" id="k-tic">0</div><div class="s" id="s-tic"></div></div>
+  <div class="kpi in" style="animation-delay:.21s"><div class="l">Margem bruta</div><div class="v" id="k-mar">0</div><div class="s" id="s-mar"></div></div>
+  <div class="kpi in" style="animation-delay:.28s"><div class="l">Unidades</div><div class="v" id="k-uni">0</div><div class="s" id="s-uni"></div></div>
+</section>
+<div class="read" id="read"></div>
+<div class="empty" id="empty">Nenhuma venda para esta combinação de filtros. Escolha "Todos" em algum filtro.</div>
+
+<div class="grid">
+  <section class="card c8"><h2>Faturamento por mês</h2><p class="hint">Considera os demais filtros. Clique em um ponto para filtrar o mês.</p>
+    <svg id="line" viewBox="0 0 720 250" role="img" aria-label="Faturamento mensal"></svg></section>
+  <section class="card c4"><h2>Por região</h2><p class="hint">Clique para filtrar.</p><div id="b-reg"></div></section>
+  <section class="card c4"><h2>Por categoria</h2><p class="hint">Clique para filtrar.</p><div id="b-cat"></div></section>
+  <section class="card c8"><h2>Vendedores: média mensal vs. meta</h2>
+    <div class="lg"><span><i style="background:var(--teal)"></i>Média mensal no recorte</span><span><i style="background:var(--meta)"></i>Meta mensal (fictícia)</span></div>
+    <div id="b-vend"></div></section>
+  <section class="card c6"><h2>Top 8 produtos</h2><p class="hint">Por faturamento no recorte.</p><div id="b-prod"></div></section>
+  <section class="card c6"><h2>Reposição de estoque</h2><p class="hint">Estoque atual contra o mínimo. Não muda com os filtros.</p>
+    <table><thead><tr><th>Produto</th><th>Atual / mín.</th><th>Situação</th></tr></thead><tbody id="stock"></tbody></table></section>
+</div>
+<p class="notes">Faturamento = soma de Valor_Total (já com desconto). Margem bruta = (Valor_Total − Quantidade × Custo unitário) ÷ Valor_Total. Média mensal = faturamento do recorte ÷ meses do recorte (12 se Mês = Todos). Metas mensais são ilustrativas. No gráfico mensal o filtro de mês não é aplicado, para manter o contexto do ano.</p>
+</div>
+<div id="tip"></div>
+
+<script>
+const DATA={"v":[[1,"Sorocaba","Acessórios","Hub USB-C","Eva Rocha","Pessoa Física",1,159.0,84.0],[6,"Campinas","Móveis","Cadeira ergonômica","Felipe Costa","Pessoa Física",2,2308.6,1580.0],[8,"ABC Paulista","Acessórios","Headset USB","Eva Rocha","Pessoa Jurídica",1,179.9,92.0],[10,"Campinas","Informática","SSD 1TB","Eva Rocha","Pessoa Física",2,968.06,660.0],[7,"Sorocaba","Informática","Impressora tanque","Diego Alves","Pessoa Jurídica",1,1299.0,970.0],[2,"São Paulo","Acessórios","Mouse sem fio","Bruno Lima","Pessoa Física",3,269.7,114.0],[12,"São Paulo","Acessórios","Suporte articulado","Eva Rocha","Pessoa Jurídica",2,269.66,130.0],[8,"Campinas","Acessórios","Cabo HDMI","Ana Souza","Pessoa Jurídica",1,47.4,16.0],[12,"São Paulo","Informática","Monitor 24 pol.","Carla Mendes","Pessoa Jurídica",2,1708.1,1300.0],[11,"ABC Paulista","Acessórios","Hub USB-C","Diego Alves","Pessoa Física",1,154.23,84.0],[1,"Sorocaba","Informática","SSD 1TB","Ana Souza","Pessoa Jurídica",4,1996.0,1320.0],[11,"Campinas","Informática","HD externo 2TB","Bruno Lima","Pessoa Física",3,1678.65,1230.0],[3,"São Paulo","Informática","Impressora tanque","Eva Rocha","Pessoa Jurídica",2,2468.1,1940.0],[1,"Sorocaba","Áudio","Microfone condensador","Carla Mendes","Pessoa Física",1,499.0,310.0],[6,"São Paulo","Móveis","Mesa de escritório","Ana Souza","Pessoa Física",1,741.0,510.0],[9,"São Paulo","Acessórios","Teclado mecânico","Bruno Lima","Pessoa Jurídica",4,949.62,580.0],[3,"São Paulo","Telefonia","Carregador USB-C","Eva Rocha","Pessoa Jurídica",4,396.0,168.0],[11,"São Paulo","Acessórios","Suporte articulado","Felipe Costa","Pessoa Jurídica",4,528.2,260.0],[12,"Santos","Móveis","Cadeira ergonômica","Felipe Costa","Pessoa Jurídica",2,2308.6,1580.0],[7,"Sorocaba","Telefonia","Smartphone intermediário","Bruno Lima","Pessoa Física",3,5526.09,4260.0],[4,"Sorocaba","Acessórios","Teclado mecânico","Bruno Lima","Pessoa Jurídica",1,237.41,145.0],[10,"São Paulo","Móveis","Mesa de escritório","Ana Souza","Pessoa Física",1,702.0,510.0],[4,"São Paulo","Acessórios","Teclado mecânico","Eva Rocha","Pessoa Física",3,749.7,435.0],[5,"Sorocaba","Informática","SSD 1TB","Bruno Lima","Pessoa Jurídica",2,998.0,660.0],[10,"Sorocaba","Informática","Roteador Wi-Fi","Diego Alves","Pessoa Física",1,319.13,210.0],[4,"São Paulo","Informática","Monitor 24 pol.","Diego Alves","Pessoa Jurídica",1,872.03,650.0],[7,"Santos","Telefonia","Smartphone intermediário","Felipe Costa","Pessoa Jurídica",3,5697.0,4260.0],[11,"ABC Paulista","Informática","Monitor 24 pol.","Ana Souza","Pessoa Jurídica",1,809.1,650.0],[5,"São Paulo","Móveis","Cadeira ergonômica","Diego Alves","Pessoa Física",1,1154.3,790.0],[4,"Santos","Informática","SSD 1TB","Eva Rocha","Pessoa Física",1,499.0,330.0],[2,"ABC Paulista","Acessórios","Mouse sem fio","Ana Souza","Pessoa Física",2,170.81,76.0],[2,"Santos","Móveis","Mesa de escritório","Bruno Lima","Pessoa Física",1,756.6,510.0],[7,"São Paulo","Acessórios","Mouse sem fio","Carla Mendes","Pessoa Jurídica",1,89.9,38.0],[8,"Sorocaba","Informática","HD externo 2TB","Eva Rocha","Pessoa Física",1,530.1,410.0],[12,"Sorocaba","Telefonia","Carregador USB-C","Ana Souza","Pessoa Física",1,99.0,42.0],[10,"ABC Paulista","Telefonia","Tablet 10 pol.","Ana Souza","Pessoa Jurídica",1,1499.0,1120.0],[10,"ABC Paulista","Telefonia","Carregador USB-C","Ana Souza","Pessoa Física",1,94.05,42.0],[9,"Campinas","Acessórios","Teclado mecânico","Ana Souza","Pessoa Física",3,749.7,435.0],[12,"ABC Paulista","Móveis","Mesa de escritório","Eva Rocha","Pessoa Jurídica",1,741.0,510.0],[11,"Santos","Acessórios","Mouse sem fio","Eva Rocha","Pessoa Jurídica",2,174.41,76.0],[10,"Sorocaba","Acessórios","Cabo HDMI","Felipe Costa","Pessoa Física",1,49.9,16.0],[6,"Santos","Móveis","Mesa de escritório","Felipe Costa","Pessoa Jurídica",1,780.0,510.0],[6,"São Paulo","Telefonia","Smartphone intermediário","Diego Alves","Pessoa Física",1,1899.0,1420.0],[11,"Sorocaba","Informática","Roteador Wi-Fi","Bruno Lima","Pessoa Jurídica",5,1645.0,1050.0],[9,"Campinas","Informática","SSD 1TB","Ana Souza","Pessoa Física",1,499.0,330.0],[5,"ABC Paulista","Informática","Impressora tanque","Eva Rocha","Pessoa Física",1,1260.03,970.0],[12,"Sorocaba","Informática","HD externo 2TB","Ana Souza","Pessoa Jurídica",2,1060.2,820.0],[12,"Sorocaba","Telefonia","Tablet 10 pol.","Bruno Lima","Pessoa Física",1,1349.1,1120.0],[5,"Sorocaba","Informática","Monitor 24 pol.","Bruno Lima","Pessoa Jurídica",3,2427.3,1950.0],[5,"ABC Paulista","Informática","HD externo 2TB","Bruno Lima","Pessoa Jurídica",2,1060.2,820.0],[12,"Campinas","Informática","SSD 1TB","Ana Souza","Pessoa Física",1,499.0,330.0],[2,"São Paulo","Acessórios","Suporte articulado","Carla Mendes","Pessoa Física",3,417.0,195.0],[3,"Sorocaba","Informática","SSD 1TB","Felipe Costa","Pessoa Jurídica",1,484.03,330.0],[8,"Campinas","Telefonia","Tablet 10 pol.","Felipe Costa","Pessoa Física",1,1499.0,1120.0],[3,"São Paulo","Telefonia","Tablet 10 pol.","Eva Rocha","Pessoa Física",1,1499.0,1120.0],[3,"São Paulo","Acessórios","Suporte articulado","Ana Souza","Pessoa Jurídica",1,139.0,65.0],[7,"Sorocaba","Móveis","Cadeira ergonômica","Carla Mendes","Pessoa Física",2,2142.0,1580.0],[10,"São Paulo","Acessórios","Suporte articulado","Bruno Lima","Pessoa Física",4,500.4,260.0],[3,"ABC Paulista","Acessórios","Webcam HD","Felipe Costa","Pessoa Física",3,657.0,375.0],[6,"Sorocaba","Acessórios","Suporte articulado","Bruno Lima","Pessoa Física",3,375.3,195.0],[5,"São Paulo","Acessórios","Webcam HD","Ana Souza","Pessoa Jurídica",2,438.0,250.0],[8,"São Paulo","Móveis","Mesa de escritório","Carla Mendes","Pessoa Jurídica",1,756.6,510.0],[4,"São Paulo","Móveis","Mesa de escritório","Carla Mendes","Pessoa Jurídica",1,780.0,510.0],[5,"São Paulo","Acessórios","Teclado mecânico","Felipe Costa","Pessoa Jurídica",4,999.6,580.0],[9,"ABC Paulista","Acessórios","Mochila notebook","Ana Souza","Pessoa Jurídica",2,359.1,190.0],[3,"ABC Paulista","Informática","SSD 1TB","Ana Souza","Pessoa Jurídica",1,499.0,330.0],[11,"Sorocaba","Acessórios","Suporte articulado","Eva Rocha","Pessoa Jurídica",1,139.0,65.0],[9,"Sorocaba","Informática","Monitor 24 pol.","Carla Mendes","Pessoa Física",1,854.05,650.0],[1,"Santos","Acessórios","Suporte articulado","Felipe Costa","Pessoa Jurídica",1,132.05,65.0],[12,"Santos","Móveis","Cadeira ergonômica","Carla Mendes","Pessoa Jurídica",1,1190.0,790.0],[11,"ABC Paulista","Acessórios","Hub USB-C","Carla Mendes","Pessoa Jurídica",2,318.0,168.0],[9,"São Paulo","Informática","HD externo 2TB","Felipe Costa","Pessoa Jurídica",2,1178.0,820.0],[6,"Santos","Telefonia","Tablet 10 pol.","Diego Alves","Pessoa Jurídica",1,1454.03,1120.0],[12,"São Paulo","Acessórios","Webcam HD","Eva Rocha","Pessoa Jurídica",2,438.0,250.0],[1,"Sorocaba","Informática","HD externo 2TB","Eva Rocha","Pessoa Física",1,571.33,410.0],[11,"Santos","Acessórios","Hub USB-C","Bruno Lima","Pessoa Jurídica",1,154.23,84.0],[9,"ABC Paulista","Telefonia","Carregador USB-C","Felipe Costa","Pessoa Física",2,178.2,84.0],[2,"Campinas","Informática","HD externo 2TB","Carla Mendes","Pessoa Física",1,530.1,410.0],[2,"Sorocaba","Móveis","Mesa de escritório","Bruno Lima","Pessoa Física",2,1560.0,1020.0],[3,"Campinas","Informática","Notebook Pro 14","Ana Souza","Pessoa Física",1,4074.0,3350.0],[8,"Sorocaba","Acessórios","Suporte articulado","Felipe Costa","Pessoa Física",3,396.15,195.0],[12,"São Paulo","Acessórios","Mochila notebook","Felipe Costa","Pessoa Física",1,189.0,95.0],[12,"São Paulo","Informática","Notebook Pro 14","Diego Alves","Pessoa Jurídica",3,12600.0,10050.0],[4,"Sorocaba","Acessórios","Webcam HD","Diego Alves","Pessoa Jurídica",3,591.3,375.0],[1,"Santos","Telefonia","Tablet 10 pol.","Bruno Lima","Pessoa Física",1,1499.0,1120.0],[8,"ABC Paulista","Acessórios","Cabo HDMI","Diego Alves","Pessoa Jurídica",5,237.02,80.0],[11,"Santos","Acessórios","Cabo HDMI","Bruno Lima","Pessoa Física",1,47.4,16.0],[9,"ABC Paulista","Telefonia","Smartphone intermediário","Felipe Costa","Pessoa Física",1,1899.0,1420.0],[5,"São Paulo","Acessórios","Cabo HDMI","Diego Alves","Pessoa Jurídica",1,49.9,16.0],[2,"ABC Paulista","Informática","HD externo 2TB","Eva Rocha","Pessoa Jurídica",1,589.0,410.0],[2,"ABC Paulista","Acessórios","Headset USB","Bruno Lima","Pessoa Jurídica",1,174.5,92.0],[12,"ABC Paulista","Móveis","Cadeira ergonômica","Eva Rocha","Pessoa Jurídica",1,1154.3,790.0],[8,"São Paulo","Acessórios","Suporte articulado","Eva Rocha","Pessoa Jurídica",1,134.83,65.0],[12,"São Paulo","Informática","Notebook Pro 14","Diego Alves","Pessoa Jurídica",3,11970.0,10050.0],[1,"Campinas","Informática","Impressora tanque","Diego Alves","Pessoa Jurídica",1,1260.03,970.0],[10,"Santos","Telefonia","Tablet 10 pol.","Bruno Lima","Pessoa Física",2,2998.0,2240.0],[5,"ABC Paulista","Acessórios","Suporte articulado","Felipe Costa","Pessoa Jurídica",1,134.83,65.0],[12,"ABC Paulista","Acessórios","Mochila notebook","Bruno Lima","Pessoa Física",2,366.66,190.0],[11,"São Paulo","Telefonia","Tablet 10 pol.","Eva Rocha","Pessoa Física",1,1454.03,1120.0],[12,"São Paulo","Informática","Notebook Pro 14","Diego Alves","Pessoa Física",1,4074.0,3350.0],[4,"Sorocaba","Acessórios","Mouse sem fio","Diego Alves","Pessoa Física",1,89.9,38.0],[6,"São Paulo","Acessórios","Hub USB-C","Diego Alves","Pessoa Jurídica",2,308.46,168.0],[5,"Sorocaba","Acessórios","Teclado mecânico","Ana Souza","Pessoa Jurídica",1,224.91,145.0],[6,"ABC Paulista","Móveis","Mesa de escritório","Ana Souza","Pessoa Jurídica",2,1404.0,1020.0],[5,"São Paulo","Móveis","Cadeira ergonômica","Bruno Lima","Pessoa Física",3,3391.5,2370.0],[3,"Sorocaba","Telefonia","Carregador USB-C","Diego Alves","Pessoa Física",2,188.1,84.0],[12,"Campinas","Informática","SSD 1TB","Eva Rocha","Pessoa Física",2,998.0,660.0],[2,"São Paulo","Acessórios","Webcam HD","Ana Souza","Pessoa Física",4,876.0,500.0],[6,"São Paulo","Informática","Roteador Wi-Fi","Felipe Costa","Pessoa Jurídica",2,638.26,420.0],[4,"ABC Paulista","Acessórios","Teclado mecânico","Ana Souza","Pessoa Jurídica",2,449.82,290.0],[12,"Sorocaba","Informática","HD externo 2TB","Ana Souza","Pessoa Física",3,1678.65,1230.0],[10,"Santos","Acessórios","Mouse sem fio","Carla Mendes","Pessoa Jurídica",1,87.2,38.0],[2,"Campinas","Acessórios","Cabo HDMI","Diego Alves","Pessoa Jurídica",2,99.8,32.0],[9,"São Paulo","Informática","Monitor 24 pol.","Diego Alves","Pessoa Física",1,899.0,650.0],[12,"Sorocaba","Acessórios","Headset USB","Felipe Costa","Pessoa Jurídica",1,161.91,92.0],[5,"São Paulo","Áudio","Microfone condensador","Diego Alves","Pessoa Jurídica",3,1422.15,930.0],[8,"São Paulo","Acessórios","Suporte articulado","Carla Mendes","Pessoa Jurídica",3,396.15,195.0],[5,"ABC Paulista","Acessórios","Teclado mecânico","Diego Alves","Pessoa Jurídica",1,242.4,145.0],[10,"São Paulo","Áudio","Microfone condensador","Diego Alves","Pessoa Física",2,998.0,620.0],[6,"Sorocaba","Acessórios","Webcam HD","Carla Mendes","Pessoa Física",1,219.0,125.0],[6,"Campinas","Informática","SSD 1TB","Carla Mendes","Pessoa Física",3,1347.3,990.0],[10,"São Paulo","Informática","Notebook Pro 14","Bruno Lima","Pessoa Física",1,4200.0,3350.0],[7,"ABC Paulista","Telefonia","Carregador USB-C","Diego Alves","Pessoa Jurídica",2,198.0,84.0],[11,"São Paulo","Telefonia","Carregador USB-C","Carla Mendes","Pessoa Física",1,99.0,42.0],[4,"Santos","Acessórios","Mochila notebook","Eva Rocha","Pessoa Jurídica",2,378.0,190.0],[7,"Sorocaba","Telefonia","Carregador USB-C","Felipe Costa","Pessoa Jurídica",2,198.0,84.0],[10,"São Paulo","Acessórios","Hub USB-C","Carla Mendes","Pessoa Jurídica",1,154.23,84.0],[5,"ABC Paulista","Móveis","Mesa de escritório","Ana Souza","Pessoa Jurídica",1,780.0,510.0],[10,"Santos","Acessórios","Webcam HD","Carla Mendes","Pessoa Física",1,197.1,125.0],[10,"ABC Paulista","Acessórios","Cabo HDMI","Bruno Lima","Pessoa Física",2,99.8,32.0],[6,"São Paulo","Móveis","Mesa de escritório","Felipe Costa","Pessoa Física",1,780.0,510.0],[10,"Sorocaba","Acessórios","Headset USB","Carla Mendes","Pessoa Jurídica",1,179.9,92.0],[12,"Sorocaba","Acessórios","Headset USB","Ana Souza","Pessoa Física",2,349.01,184.0],[10,"ABC Paulista","Informática","HD externo 2TB","Bruno Lima","Pessoa Jurídica",1,571.33,410.0],[1,"Sorocaba","Informática","SSD 1TB","Ana Souza","Pessoa Física",4,1936.12,1320.0],[7,"Santos","Telefonia","Carregador USB-C","Ana Souza","Pessoa Jurídica",1,89.1,42.0],[3,"São Paulo","Acessórios","Headset USB","Bruno Lima","Pessoa Física",3,539.7,276.0],[3,"Campinas","Telefonia","Tablet 10 pol.","Eva Rocha","Pessoa Física",2,2848.1,2240.0],[4,"Santos","Acessórios","Cabo HDMI","Eva Rocha","Pessoa Física",1,48.4,16.0],[8,"Campinas","Informática","HD externo 2TB","Felipe Costa","Pessoa Física",2,1178.0,820.0],[2,"Santos","Móveis","Cadeira ergonômica","Ana Souza","Pessoa Jurídica",2,2380.0,1580.0],[3,"ABC Paulista","Móveis","Mesa de escritório","Ana Souza","Pessoa Física",1,780.0,510.0],[7,"Santos","Telefonia","Smartphone intermediário","Ana Souza","Pessoa Física",2,3684.06,2840.0],[4,"Campinas","Informática","HD externo 2TB","Diego Alves","Pessoa Jurídica",2,1060.2,820.0],[2,"São Paulo","Móveis","Mesa de escritório","Felipe Costa","Pessoa Física",4,2808.0,2040.0],[4,"São Paulo","Acessórios","Suporte articulado","Bruno Lima","Pessoa Física",1,139.0,65.0],[5,"Sorocaba","Acessórios","Headset USB","Carla Mendes","Pessoa Física",1,179.9,92.0],[11,"Sorocaba","Informática","Roteador Wi-Fi","Diego Alves","Pessoa Física",4,1276.52,840.0],[12,"Sorocaba","Informática","HD externo 2TB","Eva Rocha","Pessoa Jurídica",2,1178.0,820.0],[9,"Campinas","Telefonia","Smartphone intermediário","Diego Alves","Pessoa Física",1,1899.0,1420.0],[6,"ABC Paulista","Áudio","Microfone condensador","Felipe Costa","Pessoa Jurídica",1,499.0,310.0],[10,"ABC Paulista","Informática","Roteador Wi-Fi","Carla Mendes","Pessoa Física",4,1184.4,840.0],[10,"Santos","Acessórios","Mouse sem fio","Eva Rocha","Pessoa Física",2,179.8,76.0],[11,"São Paulo","Telefonia","Smartphone intermediário","Diego Alves","Pessoa Física",3,5697.0,4260.0],[11,"São Paulo","Telefonia","Carregador USB-C","Diego Alves","Pessoa Jurídica",4,384.12,168.0],[6,"ABC Paulista","Acessórios","Hub USB-C","Diego Alves","Pessoa Jurídica",2,318.0,168.0],[12,"ABC Paulista","Telefonia","Carregador USB-C","Eva Rocha","Pessoa Física",1,96.03,42.0],[1,"ABC Paulista","Telefonia","Smartphone intermediário","Ana Souza","Pessoa Jurídica",1,1899.0,1420.0],[7,"Santos","Acessórios","Cabo HDMI","Eva Rocha","Pessoa Jurídica",3,149.7,48.0],[8,"São Paulo","Acessórios","Suporte articulado","Eva Rocha","Pessoa Jurídica",1,132.05,65.0],[9,"São Paulo","Telefonia","Smartphone intermediário","Eva Rocha","Pessoa Jurídica",2,3798.0,2840.0],[3,"Santos","Informática","HD externo 2TB","Ana Souza","Pessoa Física",1,530.1,410.0],[1,"ABC Paulista","Áudio","Microfone condensador","Carla Mendes","Pessoa Física",2,898.2,620.0],[10,"ABC Paulista","Informática","Notebook Pro 14","Ana Souza","Pessoa Jurídica",2,8400.0,6700.0],[8,"Santos","Informática","Monitor 24 pol.","Felipe Costa","Pessoa Física",2,1798.0,1300.0],[5,"ABC Paulista","Acessórios","Cabo HDMI","Diego Alves","Pessoa Física",2,96.81,32.0],[8,"São Paulo","Móveis","Mesa de escritório","Bruno Lima","Pessoa Jurídica",1,780.0,510.0],[11,"Campinas","Acessórios","Cabo HDMI","Ana Souza","Pessoa Jurídica",2,99.8,32.0],[5,"São Paulo","Acessórios","Suporte articulado","Ana Souza","Pessoa Jurídica",1,132.05,65.0],[5,"Santos","Informática","HD externo 2TB","Diego Alves","Pessoa Jurídica",3,1678.65,1230.0],[3,"ABC Paulista","Telefonia","Smartphone intermediário","Eva Rocha","Pessoa Jurídica",1,1899.0,1420.0],[10,"Campinas","Acessórios","Mochila notebook","Bruno Lima","Pessoa Jurídica",1,189.0,95.0],[12,"Campinas","Móveis","Mesa de escritório","Diego Alves","Pessoa Jurídica",2,1560.0,1020.0],[1,"ABC Paulista","Acessórios","Hub USB-C","Diego Alves","Pessoa Física",2,286.2,168.0],[7,"São Paulo","Acessórios","Headset USB","Eva Rocha","Pessoa Física",1,179.9,92.0],[10,"Sorocaba","Acessórios","Hub USB-C","Eva Rocha","Pessoa Física",3,462.69,252.0],[8,"Campinas","Informática","Notebook Pro 14","Felipe Costa","Pessoa Jurídica",2,8148.0,6700.0],[3,"ABC Paulista","Acessórios","Teclado mecânico","Eva Rocha","Pessoa Jurídica",1,249.9,145.0],[12,"Campinas","Acessórios","Mochila notebook","Felipe Costa","Pessoa Jurídica",2,378.0,190.0],[10,"ABC Paulista","Acessórios","Mochila notebook","Diego Alves","Pessoa Jurídica",4,680.4,380.0],[10,"São Paulo","Acessórios","Mouse sem fio","Felipe Costa","Pessoa Física",2,179.8,76.0],[5,"Sorocaba","Móveis","Mesa de escritório","Felipe Costa","Pessoa Física",2,1513.2,1020.0],[12,"Santos","Informática","Monitor 24 pol.","Ana Souza","Pessoa Física",1,809.1,650.0],[1,"São Paulo","Acessórios","Hub USB-C","Carla Mendes","Pessoa Jurídica",2,318.0,168.0],[8,"São Paulo","Acessórios","Headset USB","Felipe Costa","Pessoa Física",1,174.5,92.0],[4,"Campinas","Acessórios","Webcam HD","Diego Alves","Pessoa Jurídica",1,208.05,125.0],[11,"São Paulo","Móveis","Mesa de escritório","Bruno Lima","Pessoa Física",1,741.0,510.0],[8,"São Paulo","Informática","SSD 1TB","Diego Alves","Pessoa Física",1,449.1,330.0],[5,"São Paulo","Telefonia","Tablet 10 pol.","Eva Rocha","Pessoa Jurídica",1,1454.03,1120.0],[6,"Campinas","Acessórios","Suporte articulado","Carla Mendes","Pessoa Jurídica",2,269.66,130.0],[4,"ABC Paulista","Acessórios","Mochila notebook","Diego Alves","Pessoa Jurídica",3,567.0,285.0],[10,"Santos","Informática","Impressora tanque","Ana Souza","Pessoa Física",2,2338.2,1940.0],[12,"Campinas","Acessórios","Mochila notebook","Felipe Costa","Pessoa Jurídica",1,179.55,95.0],[1,"São Paulo","Áudio","Microfone condensador","Bruno Lima","Pessoa Jurídica",2,998.0,620.0],[11,"Campinas","Informática","Impressora tanque","Carla Mendes","Pessoa Física",1,1299.0,970.0],[12,"São Paulo","Acessórios","Headset USB","Ana Souza","Pessoa Física",2,323.82,184.0],[6,"ABC Paulista","Telefonia","Smartphone intermediário","Bruno Lima","Pessoa Jurídica",1,1899.0,1420.0],[2,"ABC Paulista","Informática","HD externo 2TB","Bruno Lima","Pessoa Física",1,571.33,410.0],[3,"Sorocaba","Telefonia","Tablet 10 pol.","Eva Rocha","Pessoa Jurídica",3,4497.0,3360.0],[5,"Sorocaba","Acessórios","Webcam HD","Carla Mendes","Pessoa Física",1,212.43,125.0],[6,"São Paulo","Informática","Monitor 24 pol.","Bruno Lima","Pessoa Física",1,899.0,650.0],[12,"São Paulo","Acessórios","Mochila notebook","Ana Souza","Pessoa Jurídica",4,718.2,380.0],[7,"Santos","Informática","Notebook Pro 14","Carla Mendes","Pessoa Física",1,4200.0,3350.0],[12,"São Paulo","Informática","SSD 1TB","Ana Souza","Pessoa Jurídica",2,898.2,660.0],[12,"Campinas","Móveis","Mesa de escritório","Eva Rocha","Pessoa Física",1,741.0,510.0],[6,"São Paulo","Áudio","Microfone condensador","Diego Alves","Pessoa Física",1,499.0,310.0],[12,"São Paulo","Informática","HD externo 2TB","Ana Souza","Pessoa Física",2,1178.0,820.0],[1,"Sorocaba","Informática","HD externo 2TB","Bruno Lima","Pessoa Física",5,2945.0,2050.0],[10,"Santos","Acessórios","Headset USB","Felipe Costa","Pessoa Jurídica",1,179.9,92.0],[12,"ABC Paulista","Telefonia","Tablet 10 pol.","Bruno Lima","Pessoa Jurídica",1,1349.1,1120.0],[8,"Sorocaba","Informática","Monitor 24 pol.","Carla Mendes","Pessoa Jurídica",3,2562.15,1950.0],[1,"ABC Paulista","Informática","Impressora tanque","Carla Mendes","Pessoa Jurídica",1,1260.03,970.0],[2,"São Paulo","Informática","Impressora tanque","Ana Souza","Pessoa Jurídica",1,1169.1,970.0],[7,"Campinas","Informática","SSD 1TB","Diego Alves","Pessoa Jurídica",1,499.0,330.0],[2,"São Paulo","Móveis","Cadeira ergonômica","Ana Souza","Pessoa Física",2,2261.0,1580.0],[6,"Sorocaba","Móveis","Mesa de escritório","Ana Souza","Pessoa Física",5,3705.0,2550.0],[10,"ABC Paulista","Móveis","Cadeira ergonômica","Bruno Lima","Pessoa Jurídica",2,2380.0,1580.0],[11,"São Paulo","Informática","Notebook Pro 14","Eva Rocha","Pessoa Física",1,4200.0,3350.0],[5,"São Paulo","Acessórios","Webcam HD","Ana Souza","Pessoa Física",1,219.0,125.0],[7,"ABC Paulista","Móveis","Mesa de escritório","Carla Mendes","Pessoa Física",2,1560.0,1020.0],[1,"Sorocaba","Acessórios","Headset USB","Felipe Costa","Pessoa Física",2,341.81,184.0],[2,"Sorocaba","Telefonia","Carregador USB-C","Eva Rocha","Pessoa Jurídica",1,99.0,42.0],[2,"ABC Paulista","Telefonia","Smartphone intermediário","Felipe Costa","Pessoa Jurídica",1,1804.05,1420.0],[12,"São Paulo","Acessórios","Cabo HDMI","Ana Souza","Pessoa Física",1,44.91,16.0],[9,"Santos","Acessórios","Mochila notebook","Felipe Costa","Pessoa Física",1,189.0,95.0],[8,"Campinas","Acessórios","Teclado mecânico","Bruno Lima","Pessoa Física",3,749.7,435.0],[2,"São Paulo","Acessórios","Headset USB","Eva Rocha","Pessoa Física",1,161.91,92.0],[12,"Sorocaba","Acessórios","Hub USB-C","Carla Mendes","Pessoa Jurídica",1,151.05,84.0],[8,"Sorocaba","Acessórios","Cabo HDMI","Felipe Costa","Pessoa Física",2,99.8,32.0],[2,"Sorocaba","Telefonia","Tablet 10 pol.","Diego Alves","Pessoa Jurídica",2,2998.0,2240.0],[4,"São Paulo","Acessórios","Suporte articulado","Diego Alves","Pessoa Jurídica",1,134.83,65.0],[2,"São Paulo","Acessórios","Hub USB-C","Carla Mendes","Pessoa Jurídica",1,143.1,84.0],[3,"São Paulo","Telefonia","Carregador USB-C","Diego Alves","Pessoa Física",1,99.0,42.0],[2,"ABC Paulista","Informática","Impressora tanque","Eva Rocha","Pessoa Jurídica",3,3702.15,2910.0],[10,"Sorocaba","Telefonia","Tablet 10 pol.","Carla Mendes","Pessoa Jurídica",1,1499.0,1120.0],[12,"ABC Paulista","Acessórios","Suporte articulado","Carla Mendes","Pessoa Jurídica",3,375.3,195.0],[11,"Sorocaba","Informática","HD externo 2TB","Bruno Lima","Pessoa Jurídica",1,559.55,410.0],[3,"São Paulo","Telefonia","Carregador USB-C","Eva Rocha","Pessoa Jurídica",1,99.0,42.0],[7,"ABC Paulista","Informática","Monitor 24 pol.","Diego Alves","Pessoa Jurídica",2,1708.1,1300.0],[10,"Sorocaba","Áudio","Microfone condensador","Ana Souza","Pessoa Jurídica",2,898.2,620.0],[11,"ABC Paulista","Informática","SSD 1TB","Carla Mendes","Pessoa Jurídica",1,499.0,330.0],[6,"São Paulo","Informática","Impressora tanque","Felipe Costa","Pessoa Física",1,1299.0,970.0],[7,"São Paulo","Acessórios","Teclado mecânico","Ana Souza","Pessoa Física",1,224.91,145.0],[9,"ABC Paulista","Móveis","Cadeira ergonômica","Bruno Lima","Pessoa Jurídica",1,1154.3,790.0],[7,"Campinas","Informática","HD externo 2TB","Ana Souza","Pessoa Física",2,1119.1,820.0],[1,"ABC Paulista","Acessórios","Headset USB","Felipe Costa","Pessoa Jurídica",1,170.91,92.0],[2,"Santos","Informática","SSD 1TB","Eva Rocha","Pessoa Física",1,484.03,330.0],[8,"Sorocaba","Acessórios","Suporte articulado","Carla Mendes","Pessoa Física",1,132.05,65.0],[8,"São Paulo","Informática","Monitor 24 pol.","Diego Alves","Pessoa Física",1,809.1,650.0],[9,"Campinas","Informática","HD externo 2TB","Ana Souza","Pessoa Física",1,571.33,410.0]],"e":[["Notebook Pro 14",18,11],["Mouse sem fio",65,42],["Teclado mecânico",28,18],["Monitor 24 pol.",16,10],["Headset USB",34,22],["Webcam HD",22,14],["Cadeira ergonômica",9,10],["Mesa de escritório",12,10],["SSD 1TB",20,13],["HD externo 2TB",14,10],["Hub USB-C",31,20],["Impressora tanque",7,10],["Mochila notebook",25,16],["Suporte articulado",38,24],["Smartphone intermediário",11,10],["Carregador USB-C",55,35],["Cabo HDMI",80,52],["Tablet 10 pol.",8,10],["Roteador Wi-Fi",17,11],["Microfone condensador",13,10]],"m":{"Ana Souza":18000,"Bruno Lima":20000,"Carla Mendes":22000,"Diego Alves":20000,"Eva Rocha":20000,"Felipe Costa":22000}};
+const MES=['Jan','Fev','Mar','Abr','Mai','Jun','Jul','Ago','Set','Out','Nov','Dez'];
+const MESF=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const IX={mes:0,reg:1,cat:2,prod:3,vend:4,tipo:5,qtd:6,val:7,custo:8};
+const R=DATA.v;
+const uniq=i=>[...new Set(R.map(r=>r[i]))];
+const sumBy=(rows,i)=>{const m={};rows.forEach(r=>m[r[i]]=(m[r[i]]||0)+r[7]);return m};
+const orderBy=i=>{const m=sumBy(R,i);return Object.keys(m).sort((a,b)=>m[b]-m[a])};
+const KEYS={reg:orderBy(1),cat:orderBy(2),vend:orderBy(4),tipo:uniq(5).sort()};
+const st={mes:0,reg:'',cat:'',vend:'',tipo:''};
+const brl=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL',maximumFractionDigits:0});
+const brl2=v=>v.toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const num=v=>Math.round(v).toLocaleString('pt-BR');
+const pct=v=>(v*100).toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
+const kfmt=v=>v>=1000?(v/1000).toLocaleString('pt-BR',{maximumFractionDigits:1})+' mil':num(v);
+const $=id=>document.getElementById(id);
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+// ----- filtros
+function fillSel(id,items,labelFn){const s=$(id);s.innerHTML='<option value="">Todos</option>'+items.map((x,i)=>`<option value="${labelFn?i+1:x}">${labelFn?labelFn(x):x}</option>`).join('')}
+fillSel('f-mes',MES,x=>x);fillSel('f-reg',KEYS.reg);fillSel('f-cat',KEYS.cat);fillSel('f-vend',KEYS.vend);fillSel('f-tipo',KEYS.tipo);
+const map={'f-mes':'mes','f-reg':'reg','f-cat':'cat','f-vend':'vend','f-tipo':'tipo'};
+Object.keys(map).forEach(id=>$(id).addEventListener('change',e=>{stopPlay();st[map[id]]=map[id]==='mes'?+e.target.value:e.target.value;update()}));
+function toggle(k,v){stopPlay();st[k]=st[k]===v?(k==='mes'?0:''):v;update()}
+$('reset').onclick=()=>{stopPlay();Object.assign(st,{mes:0,reg:'',cat:'',vend:'',tipo:''});update()};
+let timer=null;
+function stopPlay(){if(timer){clearInterval(timer);timer=null;$('play').textContent='▶ Reproduzir meses'}}
+$('play').onclick=()=>{
+  if(timer){stopPlay();return}
+  $('play').textContent='❚❚ Pausar';let m=0;st.mes=1;update();
+  timer=setInterval(()=>{m++;if(m>=12){stopPlay();st.mes=0;update();return}st.mes=m+1;update()},1100);
+};
+
+const pass=(r,ignoreMes)=>(ignoreMes||!st.mes||r[0]===st.mes)&&(!st.reg||r[1]===st.reg)&&(!st.cat||r[2]===st.cat)&&(!st.vend||r[4]===st.vend)&&(!st.tipo||r[5]===st.tipo);
+
+// ----- animação de números
+const shown={};
+function tween(el,target,fmt){
+  const key=el.id;const from=shown[key]??0;shown[key]=target;
+  if(reduce||from===target){el.textContent=fmt(target);return}
+  const t0=performance.now(),d=700;
+  const tok=el._t=(el._t||0)+1;
+  (function f(t){if(el._t!==tok)return;const p=Math.min(1,(t-t0)/d),e=1-Math.pow(1-p,3);
+    el.textContent=fmt(from+(target-from)*e);if(p<1)requestAnimationFrame(f)})(t0);
+}
+const TOTAL={fat:R.reduce((a,r)=>a+r[7],0),ven:R.length};
+TOTAL.tic=TOTAL.fat/TOTAL.ven;
+
+// ----- gráfico de linha
+const lineCur=Array(12).fill(0);let lineRaf=0;
+const niceMax=v=>{if(v<=0)return 1;const p=Math.pow(10,Math.floor(Math.log10(v)));const n=v/p;return (n<=1?1:n<=2?2:n<=5?5:10)*p};
+function drawLine(vals){
+  const W=720,H=250,L=44,Rr=12,T=14,B=26,pw=W-L-Rr,ph=H-T-B;
+  const ymax=niceMax(Math.max(...vals,1));
+  const x=i=>L+pw*i/11,y=v=>T+ph*(1-v/ymax);
+  let s='';
+  for(let g=0;g<=4;g++){const v=ymax*g/4,yy=y(v);s+=`<line class="grd" x1="${L}" x2="${W-Rr}" y1="${yy}" y2="${yy}"/><text class="axis" x="${L-6}" y="${yy+4}" text-anchor="end">${kfmt(v)}</text>`}
+  const pts=vals.map((v,i)=>[x(i),y(v)]);
+  const path=pts.map((p,i)=>(i?'L':'M')+p[0].toFixed(1)+' '+p[1].toFixed(1)).join(' ');
+  s+=`<path d="${path} L${x(11)} ${T+ph} L${x(0)} ${T+ph}Z" fill="var(--teal)" opacity=".13"/>`;
+  s+=`<path d="${path}" fill="none" stroke="var(--teal)" stroke-width="2.6" stroke-linejoin="round"/>`;
+  if(st.mes){const i=st.mes-1;s+=`<line x1="${x(i)}" x2="${x(i)}" y1="${T}" y2="${T+ph}" stroke="var(--orange)" stroke-width="1.5" stroke-dasharray="4 3"/>`}
+  vals.forEach((v,i)=>{
+    const sel=st.mes===i+1;
+    s+=`<g class="mp" data-m="${i+1}"><circle class="hit" cx="${x(i)}" cy="${y(v)}" r="16"/><circle cx="${x(i)}" cy="${y(v)}" r="${sel?7:4}" fill="${sel?'var(--orange)':'var(--panel)'}" stroke="${sel?'var(--orange)':'var(--teal)'}" stroke-width="2.2"/></g>`;
+    s+=`<text class="axis" x="${x(i)}" y="${H-6}" text-anchor="middle" ${sel?'style="fill:var(--orange);font-weight:700"':''}>${MES[i]}</text>`;
+  });
+  $('line').innerHTML=s;
+}
+function setLine(target){
+  cancelAnimationFrame(lineRaf);
+  const from=lineCur.slice();
+  if(reduce){target.forEach((v,i)=>lineCur[i]=v);drawLine(lineCur);return}
+  const t0=performance.now(),d=650;
+  (function f(t){const p=Math.min(1,(t-t0)/d),e=1-Math.pow(1-p,3);
+    for(let i=0;i<12;i++)lineCur[i]=from[i]+(target[i]-from[i])*e;
+    drawLine(lineCur);if(p<1)lineRaf=requestAnimationFrame(f)})(t0);
+}
+$('line').addEventListener('click',e=>{const g=e.target.closest('.mp');if(g)toggle('mes',+g.dataset.m)});
+$('line').addEventListener('mousemove',e=>{const g=e.target.closest('.mp');if(!g){hideTip();return}
+  const m=+g.dataset.m;showTip(e,`<b>${MESF[m-1]}</b><br>${brl(lineTarget[m-1])}`)});
+$('line').addEventListener('mouseleave',hideTip);
+let lineTarget=Array(12).fill(0);
+
+// ----- tooltip
+const tip=$('tip');
+function showTip(e,html){tip.innerHTML=html;tip.style.opacity=1;tip.style.left=Math.min(e.clientX+14,innerWidth-230)+'px';tip.style.top=(e.clientY+14)+'px'}
+function hideTip(){tip.style.opacity=0}
+
+// ----- barras horizontais
+function bars(id,keys,vals,opts){
+  const host=$(id);host._opts=opts;
+  if(host.dataset.keys!==keys.join('|')){
+    host.dataset.keys=keys.join('|');
+    host.innerHTML=keys.map((k,i)=>`<div class="row" data-k="${k}" data-i="${i}" tabindex="0" role="button">
+      <span class="n" title="${k}">${k}</span>
+      <div class="track"><div class="fill ${opts.cls||''}"></div>${opts.meta?'<div class="tick"></div>':''}</div>
+      <span class="val"></span></div>`).join('');
+    host.querySelectorAll('.row').forEach(r=>{
+      const act=()=>{if(opts.key)toggle(opts.key,r.dataset.k)};
+      r.onclick=act;r.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();act()}};
+      r.addEventListener('mousemove',e=>showTip(e,host._opts.tip(r.dataset.k,+r.dataset.i)));r.addEventListener('mouseleave',hideTip);
+    });
+  }
+  const max=opts.max||Math.max(...vals,1);
+  host.querySelectorAll('.row').forEach((r,i)=>{
+    r.classList.toggle('sel',!!opts.key&&st[opts.key]===r.dataset.k);
+    const f=r.querySelector('.fill');f.style.width=(100*vals[i]/max)+'%';
+    if(opts.meta){r.querySelector('.tick').style.left=`calc(${100*opts.meta[i]/max}% - 1px)`}
+    r.querySelector('.val').textContent=opts.label(vals[i],i);
+    if(opts.names)r.querySelector('.n').textContent=opts.names[i];
+  });
+}
+
+// ----- estoque
+const meanStock=DATA.e;
+$('stock').innerHTML=meanStock.filter(e=>e[1]<=e[2]).sort((a,b)=>a[1]/a[2]-b[1]/b[2]).map(e=>
+ `<tr><td>${e[0]}</td><td>${e[1]} / ${e[2]}</td><td><span class="pill alert">Repor · ${Math.round(100*e[1]/e[2])}%</span></td></tr>`).join('')
+ +`<tr><td colspan="3" style="color:var(--muted);font-size:12px">Os outros ${meanStock.filter(e=>e[1]>e[2]).length} produtos estão acima do estoque mínimo.</td></tr>`;
+
+// ----- atualização geral
+let prodNames=[];
+function update(){
+  Object.entries(map).forEach(([id,k])=>{const s=$(id);s.value=st[k]||(k==='mes'?'':'');if(k==='mes')s.value=st.mes||'';s.classList.toggle('on',!!st[k])});
+  const rows=R.filter(r=>pass(r));
+  const fat=rows.reduce((a,r)=>a+r[7],0),n=rows.length,uni=rows.reduce((a,r)=>a+r[6],0),cus=rows.reduce((a,r)=>a+r[8],0);
+  const tic=n?fat/n:0,mar=fat?(fat-cus)/fat:0;
+  $('empty').style.display=n?'none':'block';
+  tween($('k-fat'),fat,brl);tween($('k-ven'),n,num);tween($('k-tic'),tic,brl2);tween($('k-mar'),mar,pct);tween($('k-uni'),uni,num);
+  $('s-fat').textContent=pct(fat/TOTAL.fat)+' do total do ano';
+  $('s-ven').textContent=pct(n/TOTAL.ven)+' das vendas do ano';
+  const dt=n?tic/TOTAL.tic-1:0;$('s-tic').textContent=(dt>=0?'+':'')+pct(dt)+' vs. média geral';
+  $('s-mar').textContent=brl(fat-cus)+' de margem';
+  $('s-uni').textContent=(n?(uni/n).toLocaleString('pt-BR',{maximumFractionDigits:1}):'0')+' un. por venda';
+
+  // mensal (ignora filtro de mês)
+  const mrows=R.filter(r=>pass(r,true));const mv=Array(12).fill(0);mrows.forEach(r=>mv[r[0]-1]+=r[7]);
+  lineTarget=mv;setLine(mv);
+
+  const top=(i)=>{const m=sumBy(rows,i);const k=Object.keys(m).sort((a,b)=>m[b]-m[a])[0];return k?[k,m[k]]:null};
+  const bm=mv.indexOf(Math.max(...mv));
+  const tr=top(1),tv=top(4),tc=top(2);
+  $('read').innerHTML=n?[
+    `Melhor mês no recorte: <b>${MESF[bm]}</b> (${brl(mv[bm])})`,
+    tr?`Região líder: <b>${tr[0]}</b> (${pct(tr[1]/fat)})`:'',
+    tc?`Categoria líder: <b>${tc[0]}</b> (${pct(tc[1]/fat)})`:'',
+    tv?`Vendedor líder: <b>${tv[0]}</b> (${pct(tv[1]/fat)})`:''].filter(Boolean).map(t=>`<span>${t}</span>`).join(''):'';
+
+  const gv=(i,keys)=>{const m=sumBy(rows,i);return keys.map(k=>m[k]||0)};
+  const rv=gv(1,KEYS.reg),cv=gv(2,KEYS.cat);
+  bars('b-reg',KEYS.reg,rv,{key:'reg',label:v=>brl(v),tip:(k,i)=>`<b>${k}</b><br>${brl2(rv[i])} · ${pct(fat?rv[i]/fat:0)}`});
+  bars('b-cat',KEYS.cat,cv,{key:'cat',cls:'o',label:v=>brl(v),tip:(k,i)=>`<b>${k}</b><br>${brl2(cv[i])} · ${pct(fat?cv[i]/fat:0)}`});
+
+  const months=st.mes?1:12;
+  const vv=gv(4,KEYS.vend).map(v=>v/months);const meta=KEYS.vend.map(k=>DATA.m[k]);
+  bars('b-vend',KEYS.vend,vv,{key:'vend',meta:meta,max:24000,label:(v,i)=>brl(v)+' · '+pct(v/meta[i]),tip:(k,i)=>`<b>${k}</b><br>Média mensal ${brl2(vv[i])}<br>Meta ${brl2(meta[i])} (${pct(vv[i]/meta[i])})`});
+
+  const pm=sumBy(rows,3);const pk=Object.keys(pm).sort((a,b)=>pm[b]-pm[a]).slice(0,8);
+  while(pk.length<8)pk.push('—');
+  const pvals=pk.map(k=>pm[k]||0);
+  const host=$('b-prod');
+  if(!host.dataset.keys){host.dataset.keys='x';host.innerHTML=Array.from({length:8},()=>`<div class="row" style="cursor:default"><span class="n"></span><div class="track"><div class="fill n"></div></div><span class="val"></span></div>`).join('')}
+  host.querySelectorAll('.row').forEach((r,i)=>{r.querySelector('.n').textContent=pk[i];r.querySelector('.n').title=pk[i];
+    r.querySelector('.fill').style.width=(100*pvals[i]/Math.max(...pvals,1))+'%';r.querySelector('.val').textContent=pvals[i]?brl(pvals[i]):''});
+}
+update();
+</script>
+
+</body></html>
